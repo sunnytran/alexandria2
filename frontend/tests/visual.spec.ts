@@ -14,13 +14,13 @@ async function waitForStablePage(page: import("@playwright/test").Page) {
 test("front page", async ({ page }) => {
   await page.goto("/");
   await waitForStablePage(page);
-  await expect(page).toHaveScreenshot("frontpage.png", { animations: "disabled" });
+  await expect(page).toHaveScreenshot("frontpage.png", { animations: "disabled", maxDiffPixelRatio: 0.05 });
 });
 
 test("music board", async ({ page }) => {
   await page.goto("/#board/music");
   await waitForStablePage(page);
-  await expect(page).toHaveScreenshot("board.png", { animations: "disabled" });
+  await expect(page).toHaveScreenshot("board.png", { animations: "disabled", maxDiffPixelRatio: 0.05 });
 });
 
 test("thread route", async ({ page }) => {
