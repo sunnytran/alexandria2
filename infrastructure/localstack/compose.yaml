@@ -1,0 +1,18 @@
+name: alexandria-local
+
+services:
+  localstack:
+    image: localstack/localstack:2026.11.0
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:?LOCALSTACK_AUTH_TOKEN must be set}
+      DEBUG: "0"
+      PERSISTENCE: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:4566/_localstack/health')\" || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20

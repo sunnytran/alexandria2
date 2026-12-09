@@ -1,0 +1,16 @@
+# LocalStack secrets, disposable state, and logs
+localstack/.env
+localstack/.env.*
+localstack/volume/
+localstack/*.log
+
+# Terraform generated files and sensitive local state
+terraform/**/.terraform/
+terraform/**/*.tfstate
+terraform/**/*.tfstate.*
+terraform/**/*.tfplan
+terraform/**/crash.log
+terraform/**/crash.*.log
+terraform/**/*.tfvars
+terraform/**/*.tfvars.json
+!terraform/**/*.tfvars.example
