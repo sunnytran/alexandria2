@@ -32,7 +32,8 @@ Never create a new branch merely because the user sent a follow-up message.
 
 GitHub issues are the source of truth for prior plans, decisions, and
 outcomes. Use them as focused context when it can affect the current change,
-not as a reason to load unrelated project history.
+not as a reason to load unrelated project history. When reviewing a relevant
+historical issue, check both the issue description and its comments.
 
 When working on an unfamiliar or non-obvious area:
 
@@ -44,8 +45,9 @@ When working on an unfamiliar or non-obvious area:
    unusual behavior, workaround, compatibility constraint, deferred decision,
    or TODO—or when the current request may change an earlier decision.
 4. Preserve prior decisions unless the user explicitly changes them.
-5. Record new decisions, changed scope, and outcomes in the related GitHub
-   issue.
+5. Record meaningful new decisions, changed scope, and outcomes in the
+   related GitHub issue, usually as an issue comment. Do not record routine
+   implementation details or every intermediate step.
 
 Do not search or summarize unrelated historical issues. Do not add issue
 references to code comments unless they explain a non-obvious constraint.
