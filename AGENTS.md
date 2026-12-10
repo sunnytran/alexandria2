@@ -56,18 +56,31 @@ references to code comments unless they explain a non-obvious constraint.
 
 Never push or commit unless the user explicitly asks.
 
-When the user authorizes a commit for issue-based work, every commit message
-must include the relevant GitHub issue number, for example:
+When the user authorizes a commit for plan-based work, every commit message
+must use this format:
+
+```text
+Plan for this commit: <exact plan name>
+    <brief description of what this commit does>
+```
+
+The plan for this commit is found in GitHub under the exact plan title provided
+by the user; look there for context. Keep the plan name unchanged. Examples of
+plan names:
 
 ```text
 001-002-go-backend-setup
 002-001-boards-create-table-and-seed-data
 ```
 
-If the work is issue-based but no issue number is known, ask the user before
-committing. Commits unrelated to an issue may omit an issue number.
+If no plan title is known, ask the user before committing. Commits unrelated to
+a documented plan may omit a plan label.
 
 ## Completion
+
+Update the linked issue's Progress checkboxes as the plan advances. Check only
+work that is complete and verified; leave incomplete or unverified items
+unchecked.
 
 Report the active branch before implementation and include validation results
 when handing work back to the user.
