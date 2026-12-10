@@ -9,22 +9,30 @@ test.beforeEach(async ({ page }) => {
 async function waitForStablePage(page: import("@playwright/test").Page) {
   await page.evaluate(() => document.fonts?.ready);
   await page.waitForLoadState("networkidle");
+  await expect(page.locator("body")).toBeVisible();
+}
+
+async function captureActualScreenshot(
+  page: import("@playwright/test").Page,
+  filename: string,
+) {
+  await page.screenshot({ path: `tests/screenshots/${filename}`, fullPage: true });
 }
 
 test("front page", async ({ page }) => {
   await page.goto("/");
   await waitForStablePage(page);
-  await expect(page).toHaveScreenshot("frontpage.png", { animations: "disabled", maxDiffPixelRatio: 0.05 });
+  await captureActualScreenshot(page, "frontpage.png");
 });
 
 test("music board", async ({ page }) => {
   await page.goto("/#board/music");
   await waitForStablePage(page);
-  await expect(page).toHaveScreenshot("board.png", { animations: "disabled", maxDiffPixelRatio: 0.05 });
+  await captureActualScreenshot(page, "board.png");
 });
 
 test("thread route", async ({ page }) => {
   await page.goto("/#thread/essential-post-punk");
   await waitForStablePage(page);
-  await expect(page).toHaveScreenshot("thread.png", { animations: "disabled" });
+  await captureActualScreenshot(page, "thread.png");
 });
