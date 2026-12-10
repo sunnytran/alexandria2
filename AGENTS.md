@@ -78,5 +78,9 @@ a documented plan may omit a plan label.
 
 ## Completion
 
+Update the linked issue's Progress checkboxes as the plan advances. Check only
+work that is complete and verified; leave incomplete or unverified items
+unchecked.
+
 Report the active branch before implementation and include validation results
 when handing work back to the user.
