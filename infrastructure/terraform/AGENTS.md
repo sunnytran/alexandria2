@@ -5,6 +5,21 @@
 - Terraform is the source of truth for deployable AWS infrastructure.
 - Keep environment-specific values in variables, tfvars, or workspace configuration; do not duplicate resource definitions per environment.
 
+## Module boundaries
+
+- Organize Terraform by service or independently owned infrastructure concern.
+- Put service resources in `infrastructure/terraform/modules/<service>/`.
+- Keep shared account, provider, and foundation concerns in a separate shared
+  module; do not make one central module the home for unrelated services.
+- Call each service module from both environment roots when LocalStack and AWS
+  must use the same resource definitions.
+- Give a service its own state or workspace when its lifecycle or blast radius
+  should be managed independently. Keep that boundary explicit in the root
+  configuration and documentation.
+- Follow the standard module layout: `README.md`, `main.tf`, `variables.tf`,
+  `outputs.tf`, and `terraform.tf` where the module declares version/provider
+  requirements.
+
 ## Code conventions
 
 - Run `terraform fmt -recursive` on changed Terraform files.

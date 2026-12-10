@@ -45,9 +45,11 @@ endpoint and mock credentials; never use real AWS credentials for this setup.
 ## Local Terraform
 
 Keep emulator settings in `localstack/compose.yaml`, local provider routing in
-`terraform/environments/local/providers.tf`, and AWS resource definitions in
-`terraform/modules/alexandria/`. Future Terraform services must add explicit
-local provider endpoints before provisioning.
+`terraform/environments/local/providers.tf`, and service resource definitions
+in their own modules under `terraform/modules/<service>/`. Shared account or
+provider foundations belong in a separate shared module. Future Terraform
+services must add explicit local provider endpoints before provisioning and
+must be called from both environment roots when they target LocalStack and AWS.
 
 ```sh
 terraform -chdir=infrastructure/terraform/environments/local init
@@ -56,8 +58,9 @@ terraform -chdir=infrastructure/terraform/environments/local plan \
   -var="aws_region=us-east-1"
 ```
 
-The current foundation plan should have zero resource additions, changes, or
-deletions. Do not run the AWS environment or apply changes for this slice.
+The local plan should contain only resources from the service modules explicitly
+called by the environment root. Do not run the AWS environment or apply
+changes unless the active infrastructure slice explicitly requires it.
 
 To verify recreation, run `docker compose ... down` followed by the start and
 verification commands above. Because `PERSISTENCE=0`, resources must be

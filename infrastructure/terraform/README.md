@@ -1,9 +1,8 @@
 # Alexandria infrastructure
 
-This directory contains the shared Terraform foundation for Alexandria. The same
-`modules/alexandria` module is used by both environment roots so local
-development and AWS deployment keep resource definitions aligned while using
-independent state.
+This directory contains the Terraform configuration for Alexandria. The
+environment roots call service-scoped modules so local development and AWS
+deployment keep resource definitions aligned while using independent state.
 
 ## Conventions
 
@@ -12,6 +11,12 @@ independent state.
 - Run `terraform fmt -recursive infrastructure` after Terraform changes.
 - Keep environment-specific settings in the environment roots, not in shared
   resource definitions.
+- Give each service or independently owned infrastructure concern its own
+  module under `modules/<service>/`. Keep shared account, provider, or tagging
+  foundations in a separate shared module; do not put unrelated service
+  resources into one central module.
+- Call each service module from both environment roots so LocalStack and AWS
+  use the same service definitions.
 - Keep state, plans, `.terraform/` directories, crash logs, and real `.tfvars`
   files out of version control.
 - Add resources only in the slice that introduces them; do not create
@@ -30,7 +35,8 @@ infrastructure/
     │   ├── aws/
     │   └── local/
     └── modules/
-        └── alexandria/
+        ├── alexandria/  # shared foundation
+        └── boards/      # Boards service resources
 ```
 
 The environment roots are intentionally separate Terraform working
@@ -65,9 +71,9 @@ not set LocalStack endpoint or credential overrides when running AWS commands.
 
 ## Plan and apply
 
-The shared module currently contains only the account identity data source, so
-plans should propose no resource changes. LocalStack must be running before
-the local plan:
+The `alexandria` module contains shared foundation resources. Service modules
+such as `boards` own their service resources and are called by both roots.
+LocalStack must be running before the local plan:
 
 ```sh
 terraform -chdir=infrastructure/terraform/environments/local plan \
