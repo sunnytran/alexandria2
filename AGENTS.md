@@ -76,6 +76,25 @@ plan names:
 If no plan title is known, ask the user before committing. Commits unrelated to
 a documented plan may omit a plan label.
 
+## Pull request policy
+
+When the user asks to push or publish plan-based work:
+
+1. Push the active feature branch to `origin`.
+2. If no pull request exists for the branch, create a draft pull request
+   targeting `main`.
+3. Use the exact plan title for the pull request title when the work comes from
+   a documented plan.
+4. Include a description of the committed changes, validation performed, and
+   any unapplied or deferred work.
+5. Link the pull request to its relevant GitHub issue. Use `Closes #<number>`
+   when the plan is complete; use `Refs #<number>` when further work remains.
+6. Do not mark the pull request ready for review unless the user explicitly
+   requests that.
+
+If the branch already has a pull request, update or verify that pull request
+instead of creating a duplicate.
+
 ## Completion
 
 Update the linked issue's Progress checkboxes as the plan advances. Check only
