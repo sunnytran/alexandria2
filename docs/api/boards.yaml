@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: Boards API
+  version: 1.0.0
+  description: Read-only access to the available boards.
+paths:
+  /boards:
+    get:
+      operationId: listBoards
+      summary: Retrieve all boards
+      description: |
+        Returns all available boards. Ordering is not guaranteed. Pagination
+        and sorting are not supported by this contract.
+      responses:
+        '200':
+          description: Boards retrieved successfully, including when the table is empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardsResponse'
+              examples:
+                populated:
+                  value:
+                    boards:
+                      - board_id: music
+                        board_name: Music
+                empty:
+                  value:
+                    boards: []
+        '500':
+          description: Board retrieval failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: internal_server_error
+components:
+  schemas:
+    Board:
+      type: object
+      required:
+        - board_id
+        - board_name
+      properties:
+        board_id:
+          type: string
+          description: Lowercase board name without spaces; the DynamoDB partition key.
+          example: music
+        board_name:
+          type: string
+          description: Display name of the board.
+          example: Music
+    BoardsResponse:
+      type: object
+      required:
+        - boards
+      properties:
+        boards:
+          type: array
+          description: All available boards; an empty table returns an empty array.
+          items:
+            $ref: '#/components/schemas/Board'
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          enum:
+            - internal_server_error
+          description: Stable client-safe error code.
