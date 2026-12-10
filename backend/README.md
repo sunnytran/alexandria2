@@ -45,6 +45,19 @@ AWS mode uses the standard AWS SDK credential and endpoint resolution. Resource
 names are intentionally supplied by the application feature that needs them;
 this foundation does not hardcode table names.
 
+## Seed Boards
+
+After provisioning the local Terraform environment, run the repeatable Boards
+seed command:
+
+```sh
+export BOARDS_TABLE_NAME=Boards
+go run ./cmd/seed-boards
+```
+
+Run the command again to confirm existing identical records are accepted. The
+command never overwrites a conflicting record and exits nonzero on failure.
+
 ## Validation
 
 From `backend/`, run:
