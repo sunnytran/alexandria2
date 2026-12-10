@@ -1,5 +1,9 @@
 # Backend contribution guide
 
+This directory contains one Go module with independently deployable Lambda
+entry points. Follow the official [Go coding conventions](https://go.dev/wiki/CodeReviewComments),
+[Effective Go](https://go.dev/doc/effective_go), and [Go testing conventions](https://go.dev/wiki/TestComments).
+
 ## Stack
 
 - Go services and AWS Lambda handlers.
@@ -17,6 +21,21 @@
 - Prefer explicit structs over untyped maps. Keep JSON tags and serialization behavior covered by tests.
 - Make initialization and reusable clients happen outside the handler when safe so Lambda warm invocations can reuse them.
 - Avoid global mutable state. If a package-level client is required, initialize it once and make its lifecycle clear.
+- Keep Lambda entry points limited to dependency initialization.
+- Separate event handling, business logic, and persistence.
+- Keep business logic independent of AWS event types.
+- Pass dependencies explicitly through constructors.
+- Define small interfaces where dependency substitution is required.
+- Extract shared functionality only when multiple consumers need it.
+- Avoid generic `utils`, `helpers`, and `common` packages.
+- Keep tests alongside their corresponding implementation.
+- Maintain dedicated unit and integration test suites for each Lambda.
+- Implement new functionality using a test-driven development approach and extend existing tests when behavior changes.
+- Reuse shared AWS configuration and testing infrastructure.
+- Never hardcode AWS endpoints, credentials, or resource names.
+- Run formatting, static analysis, and tests before completing each iteration.
+
+Do not introduce frameworks or unnecessary architectural abstractions.
 
 ## Lambda conventions
 
