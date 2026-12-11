@@ -7,18 +7,34 @@ paths:
   /boards:
     get:
       operationId: listBoards
-      summary: Retrieve all boards
+      summary: Retrieve one page of boards
       description: |
-        Returns all available boards in one response. Ordering is not
-        guaranteed. Client-facing pagination and sorting are not supported by
-        this contract; persistence-layer pagination is internal to the service.
+        Returns one page of available boards. The client may provide the
+        continuation token from the previous response to retrieve the next
+        page. Ordering is not guaranteed.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of boards to return in this page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: page_token
+          in: query
+          required: false
+          description: Opaque continuation token returned by the previous page.
+          schema:
+            type: string
       responses:
         '200':
-          description: Boards retrieved successfully, including when the table is empty.
+          description: One page of boards retrieved successfully, including when the table is empty.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BoardsResponse'
+                $ref: '#/components/schemas/BoardsPageResponse'
               examples:
                 populated:
                   value:
@@ -28,6 +44,7 @@ paths:
                 empty:
                   value:
                     boards: []
+                    next_page_token: null
         '500':
           description: Board retrieval failed.
           content:
@@ -36,6 +53,14 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
                 error: internal_server_error
+        '400':
+          description: The page size or continuation token is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: invalid_request
 components:
   schemas:
     Board:
@@ -52,16 +77,20 @@ components:
           type: string
           description: Display name of the board.
           example: Music
-    BoardsResponse:
+    BoardsPageResponse:
       type: object
       required:
         - boards
       properties:
         boards:
           type: array
-          description: All available boards; an empty table returns an empty array.
+          description: The boards in the current page; an empty page returns an empty array.
           items:
             $ref: '#/components/schemas/Board'
+        next_page_token:
+          type: string
+          nullable: true
+          description: Opaque token for the next page, or null when this is the final page.
     ErrorResponse:
       type: object
       required:
@@ -71,4 +100,5 @@ components:
           type: string
           enum:
             - internal_server_error
+            - invalid_request
           description: Stable client-safe error code.

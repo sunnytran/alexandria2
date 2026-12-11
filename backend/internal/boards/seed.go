@@ -10,8 +10,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 )
 
-// SeedRecords mirrors the board names used by the frontend mock data.
-var SeedRecords = []Board{
+// seedRecords mirrors the board names used by the frontend mock data in the
+// DynamoDB persistence representation.
+var seedRecords = []boardItem{
 	{BoardID: "anime", BoardName: "anime"},
 	{BoardID: "video-games", BoardName: "video games"},
 	{BoardID: "technology", BoardName: "technology"},
@@ -41,7 +42,7 @@ func Seed(ctx context.Context, client dynamoDBAPI, tableName string) error {
 		return errors.New("table name must not be empty")
 	}
 
-	for _, board := range SeedRecords {
+	for _, board := range seedRecords {
 		key := map[string]types.AttributeValue{
 			"board_id": &types.AttributeValueMemberS{Value: board.BoardID},
 		}

@@ -17,6 +17,13 @@ backend/
 Future Lambdas should add a directory under `cmd/` and a matching package under
 `internal/`, with unit and integration tests next to the implementation.
 
+## Layered models
+
+Keep the application model independent of serialization. Use separate structs
+for the DynamoDB record and the API response, with `dynamodbav` tags only on
+the persistence type and `json` tags only on the transport type. Convert
+explicitly between these types even when their fields currently match.
+
 ## DynamoDB configuration
 
 The application defaults to LocalStack so a missing environment variable cannot
