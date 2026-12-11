@@ -13,9 +13,11 @@ import (
 // BoardRepository retrieves boards without exposing the persistence
 // implementation to callers.
 type BoardRepository interface {
-	// ListBoards returns all boards. It returns an empty slice and a nil error
-	// when no boards exist, and it must not return partial results with an
-	// error. The context controls cancellation and deadlines for retrieval.
+	// ListBoards returns all boards as one result. Pagination is not exposed to
+	// callers; implementations must consume any backing-store pages internally.
+	// It returns an empty slice and a nil error when no boards exist, and it must
+	// not return partial results with an error. The context controls cancellation
+	// and deadlines for retrieval.
 	ListBoards(ctx context.Context) ([]Board, error)
 }
 
