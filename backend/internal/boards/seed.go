@@ -10,23 +10,17 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 )
 
-// Board is a deterministic seed record for the Boards table.
-type Board struct {
-	ID   string
-	Name string
-}
-
 // SeedRecords mirrors the board names used by the frontend mock data.
 var SeedRecords = []Board{
-	{ID: "anime", Name: "anime"},
-	{ID: "video-games", Name: "video games"},
-	{ID: "technology", Name: "technology"},
-	{ID: "television", Name: "television"},
-	{ID: "music", Name: "music"},
-	{ID: "literature", Name: "literature"},
-	{ID: "fitness", Name: "fitness"},
-	{ID: "politics", Name: "politics"},
-	{ID: "paranormal", Name: "paranormal"},
+	{BoardID: "anime", BoardName: "anime"},
+	{BoardID: "video-games", BoardName: "video games"},
+	{BoardID: "technology", BoardName: "technology"},
+	{BoardID: "television", BoardName: "television"},
+	{BoardID: "music", BoardName: "music"},
+	{BoardID: "literature", BoardName: "literature"},
+	{BoardID: "fitness", BoardName: "fitness"},
+	{BoardID: "politics", BoardName: "politics"},
+	{BoardID: "paranormal", BoardName: "paranormal"},
 }
 
 type dynamoDBAPI interface {
@@ -49,11 +43,11 @@ func Seed(ctx context.Context, client dynamoDBAPI, tableName string) error {
 
 	for _, board := range SeedRecords {
 		key := map[string]types.AttributeValue{
-			"board_id": &types.AttributeValueMemberS{Value: board.ID},
+			"board_id": &types.AttributeValueMemberS{Value: board.BoardID},
 		}
 		_, err := client.PutItem(ctx, &dynamodb.PutItemInput{
 			TableName:           aws.String(tableName),
-			Item:                map[string]types.AttributeValue{"board_id": &types.AttributeValueMemberS{Value: board.ID}, "board_name": &types.AttributeValueMemberS{Value: board.Name}},
+			Item:                map[string]types.AttributeValue{"board_id": &types.AttributeValueMemberS{Value: board.BoardID}, "board_name": &types.AttributeValueMemberS{Value: board.BoardName}},
 			ConditionExpression: aws.String("attribute_not_exists(board_id)"),
 		})
 		if err == nil {
@@ -62,7 +56,7 @@ func Seed(ctx context.Context, client dynamoDBAPI, tableName string) error {
 
 		var conditionalErr *types.ConditionalCheckFailedException
 		if !errors.As(err, &conditionalErr) {
-			return fmt.Errorf("seed board %q: put item: %w", board.ID, err)
+			return fmt.Errorf("seed board %q: put item: %w", board.BoardID, err)
 		}
 
 		existing, getErr := client.GetItem(ctx, &dynamodb.GetItemInput{
@@ -70,15 +64,15 @@ func Seed(ctx context.Context, client dynamoDBAPI, tableName string) error {
 			Key:       key,
 		})
 		if getErr != nil {
-			return fmt.Errorf("seed board %q: read existing item: %w", board.ID, getErr)
+			return fmt.Errorf("seed board %q: read existing item: %w", board.BoardID, getErr)
 		}
 		if existing.Item == nil {
-			return fmt.Errorf("seed board %q: conditional write failed but no existing item was found", board.ID)
+			return fmt.Errorf("seed board %q: conditional write failed but no existing item was found", board.BoardID)
 		}
 
 		name, ok := existing.Item["board_name"].(*types.AttributeValueMemberS)
-		if !ok || name.Value != board.Name {
-			return fmt.Errorf("seed board %q: existing record conflicts with board_name %q", board.ID, attributeValueString(existing.Item["board_name"]))
+		if !ok || name.Value != board.BoardName {
+			return fmt.Errorf("seed board %q: existing record conflicts with board_name %q", board.BoardID, attributeValueString(existing.Item["board_name"]))
 		}
 	}
 
