@@ -79,9 +79,13 @@ func (r *DynamoDBBoardRepository) ListBoards(ctx context.Context, limit int, pag
 		return BoardPage{}, fmt.Errorf("scan boards: %w", err)
 	}
 
-	boards := make([]Board, 0, len(page.Items))
-	if err := attributevalue.UnmarshalListOfMaps(page.Items, &boards); err != nil {
+	items := make([]boardItem, 0, len(page.Items))
+	if err := attributevalue.UnmarshalListOfMaps(page.Items, &items); err != nil {
 		return BoardPage{}, fmt.Errorf("unmarshal boards: %w", err)
+	}
+	boards := make([]Board, 0, len(items))
+	for _, item := range items {
+		boards = append(boards, boardFromItem(item))
 	}
 
 	nextPageToken, err := encodePageToken(page.LastEvaluatedKey)

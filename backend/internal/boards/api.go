@@ -20,9 +20,14 @@ func NewBoardsAPI(repository BoardRepository) *BoardsAPI {
 	return &BoardsAPI{repository: repository}
 }
 
-type boardsResponse struct {
-	Boards        []Board `json:"boards"`
-	NextPageToken *string `json:"next_page_token"`
+type boardResponse struct {
+	BoardID   string `json:"board_id"`
+	BoardName string `json:"board_name"`
+}
+
+type boardsPageResponse struct {
+	Boards        []boardResponse `json:"boards"`
+	NextPageToken *string         `json:"next_page_token"`
 }
 
 type errorResponse struct {
@@ -53,7 +58,11 @@ func (api *BoardsAPI) ListBoards(ctx context.Context, limit int, pageToken strin
 	if page.NextPageToken != "" {
 		nextPageToken = &page.NextPageToken
 	}
-	return jsonAPIResponse(200, boardsResponse{Boards: boards, NextPageToken: nextPageToken})
+	responses := make([]boardResponse, 0, len(boards))
+	for _, board := range boards {
+		responses = append(responses, boardResponse{BoardID: board.BoardID, BoardName: board.BoardName})
+	}
+	return jsonAPIResponse(200, boardsPageResponse{Boards: responses, NextPageToken: nextPageToken})
 }
 
 func jsonAPIResponse(statusCode int, value any) APIResponse {

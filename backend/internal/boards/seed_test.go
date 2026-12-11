@@ -38,11 +38,11 @@ func TestSeedIsIdempotent(t *testing.T) {
 		t.Fatalf("second Seed() error = %v", err)
 	}
 
-	if len(fake.items) != len(SeedRecords) {
-		t.Fatalf("seeded %d records, want %d", len(fake.items), len(SeedRecords))
+	if len(fake.items) != len(seedRecords) {
+		t.Fatalf("seeded %d records, want %d", len(fake.items), len(seedRecords))
 	}
-	if fake.putCalls != len(SeedRecords)*2 {
-		t.Fatalf("PutItem() called %d times, want %d", fake.putCalls, len(SeedRecords)*2)
+	if fake.putCalls != len(seedRecords)*2 {
+		t.Fatalf("PutItem() called %d times, want %d", fake.putCalls, len(seedRecords)*2)
 	}
 }
 

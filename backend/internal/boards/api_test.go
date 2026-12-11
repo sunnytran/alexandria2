@@ -38,11 +38,12 @@ func TestBoardsAPIListBoards(t *testing.T) {
 	if response.StatusCode != 200 || response.ContentType != "application/json" {
 		t.Fatalf("ListBoards() response = %#v", response)
 	}
-	var body boardsResponse
+	var body boardsPageResponse
 	if err := json.Unmarshal(response.Body, &body); err != nil {
 		t.Fatalf("json.Unmarshal() error = %v", err)
 	}
-	if !reflect.DeepEqual(body.Boards, fake.page.Boards) || body.NextPageToken == nil || *body.NextPageToken != pageToken {
+	wantBoards := []boardResponse{{BoardID: "music", BoardName: "Music"}}
+	if !reflect.DeepEqual(body.Boards, wantBoards) || body.NextPageToken == nil || *body.NextPageToken != pageToken {
 		t.Fatalf("response body = %#v", body)
 	}
 	if fake.calls != 1 || fake.gotLimit != 10 || fake.gotToken != "prior-token" || fake.gotContext != ctx {
@@ -56,7 +57,7 @@ func TestBoardsAPIListBoardsDefaultsAndNormalizesEmpty(t *testing.T) {
 	if response.StatusCode != 200 {
 		t.Fatalf("status = %d, want 200", response.StatusCode)
 	}
-	var body boardsResponse
+	var body boardsPageResponse
 	if err := json.Unmarshal(response.Body, &body); err != nil {
 		t.Fatalf("json.Unmarshal() error = %v", err)
 	}

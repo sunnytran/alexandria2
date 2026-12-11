@@ -9,6 +9,13 @@ entry points. Follow the official [Go coding conventions](https://go.dev/wiki/Co
 - Go services and AWS Lambda handlers.
 - Keep Lambda handlers thin: translate the event at the edge, call application logic, and map the result back to the event response.
 
+## Model boundaries
+
+- Keep domain and application models free of persistence and transport serialization tags.
+- Define separate persistence structs for DynamoDB with `dynamodbav` tags and separate API response/request structs with `json` tags.
+- Map between layers explicitly, even when the fields currently match. This prevents a future DynamoDB or API schema change from silently changing another layer.
+- Do not pass AWS SDK types or API Gateway event types through the domain model or application interfaces unless the boundary explicitly requires them.
+
 ## Code conventions
 
 - Follow standard Go project layout and idiomatic Go. Keep packages cohesive and avoid circular dependencies.

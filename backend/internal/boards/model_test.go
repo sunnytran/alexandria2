@@ -1,48 +1,34 @@
 package boards
 
 import (
-	"encoding/json"
 	"reflect"
 	"testing"
 )
 
-func TestBoardSchemaTags(t *testing.T) {
+func TestBoardIsFreeOfLayerSerializationTags(t *testing.T) {
 	typeOfBoard := reflect.TypeOf(Board{})
 
-	tests := []struct {
-		field     string
-		dynamoTag string
-		jsonTag   string
-	}{
-		{field: "BoardID", dynamoTag: "board_id", jsonTag: "board_id"},
-		{field: "BoardName", dynamoTag: "board_name", jsonTag: "board_name"},
-	}
-
-	for _, test := range tests {
-		field, ok := typeOfBoard.FieldByName(test.field)
+	for _, name := range []string{"BoardID", "BoardName"} {
+		field, ok := typeOfBoard.FieldByName(name)
 		if !ok {
-			t.Fatalf("Board field %q not found", test.field)
+			t.Fatalf("Board field %q not found", name)
 		}
-		if got := field.Tag.Get("dynamodbav"); got != test.dynamoTag {
-			t.Errorf("%s dynamodbav tag = %q, want %q", test.field, got, test.dynamoTag)
-		}
-		if got := field.Tag.Get("json"); got != test.jsonTag {
-			t.Errorf("%s json tag = %q, want %q", test.field, got, test.jsonTag)
+		if field.Tag != "" {
+			t.Errorf("%s tags = %q, want no serialization tags", name, field.Tag)
 		}
 		if field.Type.Kind() != reflect.String {
-			t.Errorf("%s type = %s, want string", test.field, field.Type)
+			t.Errorf("%s type = %s, want string", name, field.Type)
 		}
 	}
 }
 
-func TestBoardJSONRepresentation(t *testing.T) {
-	got, err := json.Marshal(Board{BoardID: "music", BoardName: "Music"})
-	if err != nil {
-		t.Fatalf("json.Marshal() error = %v", err)
+func TestLayerModelsHaveOwnSerializationTags(t *testing.T) {
+	itemID, _ := reflect.TypeOf(boardItem{}).FieldByName("BoardID")
+	responseID, _ := reflect.TypeOf(boardResponse{}).FieldByName("BoardID")
+	if itemID.Tag.Get("dynamodbav") != "board_id" || itemID.Tag.Get("json") != "" {
+		t.Fatalf("boardItem tags = %q, want only dynamodbav", itemID.Tag)
 	}
-
-	const want = `{"board_id":"music","board_name":"Music"}`
-	if string(got) != want {
-		t.Errorf("JSON = %s, want %s", got, want)
+	if responseID.Tag.Get("json") != "board_id" || responseID.Tag.Get("dynamodbav") != "" {
+		t.Fatalf("boardResponse tags = %q, want only json", responseID.Tag)
 	}
 }
