@@ -9,8 +9,9 @@ paths:
       operationId: listBoards
       summary: Retrieve all boards
       description: |
-        Returns all available boards. Ordering is not guaranteed. Pagination
-        and sorting are not supported by this contract.
+        Returns all available boards in one response. Ordering is not
+        guaranteed. Client-facing pagination and sorting are not supported by
+        this contract; persistence-layer pagination is internal to the service.
       responses:
         '200':
           description: Boards retrieved successfully, including when the table is empty.
