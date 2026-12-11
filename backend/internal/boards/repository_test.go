@@ -44,49 +44,49 @@ func TestDynamoDBBoardRepositoryListBoards(t *testing.T) {
 	tests := []struct {
 		name      string
 		pages     []scanPage
+		limit     int
+		pageToken string
 		want      []Board
+		wantNext  bool
 		wantErr   string
 		cancelled bool
 	}{
 		{
-			name:  "populated table",
-			pages: []scanPage{{items: boardItems(Board{BoardID: "anime", BoardName: "Anime"}, Board{BoardID: "music", BoardName: "Music"})}},
-			want:  []Board{{BoardID: "anime", BoardName: "Anime"}, {BoardID: "music", BoardName: "Music"}},
+			name:     "first page",
+			pages:    []scanPage{{items: boardItems(Board{BoardID: "anime", BoardName: "Anime"}, Board{BoardID: "music", BoardName: "Music"}), lastEvaluatedKey: boardItems(Board{BoardID: "music", BoardName: "Music"})[0]}},
+			limit:    2,
+			want:     []Board{{BoardID: "anime", BoardName: "Anime"}, {BoardID: "music", BoardName: "Music"}},
+			wantNext: true,
 		},
 		{
 			name:  "single board",
 			pages: []scanPage{{items: boardItems(Board{BoardID: "anime", BoardName: "Anime"})}},
+			limit: 20,
 			want:  []Board{{BoardID: "anime", BoardName: "Anime"}},
 		},
 		{
 			name:  "empty table",
 			pages: []scanPage{{}},
+			limit: 20,
 			want:  []Board{},
 		},
 		{
-			name: "multiple scan pages",
-			pages: []scanPage{
-				{items: boardItems(makeBoards(0, 100)...), lastEvaluatedKey: boardItems(Board{BoardID: "board-099", BoardName: "Board 099"})[0]},
-				{items: boardItems(makeBoards(100, 101)...)},
-			},
-			want: makeBoards(0, 101),
+			name:      "continuation page",
+			pages:     []scanPage{{items: boardItems(Board{BoardID: "technology", BoardName: "Technology"})}},
+			limit:     20,
+			pageToken: mustPageToken(t, "music"),
+			want:      []Board{{BoardID: "technology", BoardName: "Technology"}},
 		},
 		{
 			name:    "retrieval failure",
 			pages:   []scanPage{{err: errors.New("table does not exist")}},
+			limit:   20,
 			wantErr: "scan boards: table does not exist",
-		},
-		{
-			name: "partial retrieval failure",
-			pages: []scanPage{
-				{items: boardItems(Board{BoardID: "anime", BoardName: "Anime"}), lastEvaluatedKey: boardItems(Board{BoardID: "anime", BoardName: "Anime"})[0]},
-				{err: errors.New("injected second-page failure")},
-			},
-			wantErr: "scan boards: injected second-page failure",
 		},
 		{
 			name:      "cancelled context",
 			pages:     []scanPage{{items: boardItems(Board{BoardID: "anime", BoardName: "Anime"})}},
+			limit:     20,
 			wantErr:   "scan boards: context canceled",
 			cancelled: true,
 		},
@@ -103,36 +103,43 @@ func TestDynamoDBBoardRepositoryListBoards(t *testing.T) {
 				cancel()
 			}
 
-			got, err := repository.ListBoards(ctx)
+			got, err := repository.ListBoards(ctx, test.limit, test.pageToken)
 			if test.wantErr == "" {
 				if err != nil {
 					t.Fatalf("ListBoards() error = %v", err)
 				}
-				if !reflect.DeepEqual(sortedBoards(got), sortedBoards(test.want)) {
-					t.Fatalf("ListBoards() = %#v, want %#v", got, test.want)
+				if !reflect.DeepEqual(sortedBoards(got.Boards), sortedBoards(test.want)) {
+					t.Fatalf("ListBoards().Boards = %#v, want %#v", got.Boards, test.want)
 				}
-				if got == nil {
+				if got.Boards == nil {
 					t.Fatal("ListBoards() returned nil slice, want non-nil empty or populated slice")
+				}
+				if got.NextPageToken == "" && test.wantNext {
+					t.Fatal("ListBoards() returned no continuation token")
+				}
+				if got.NextPageToken != "" && !test.wantNext {
+					t.Fatalf("ListBoards() returned unexpected continuation token %q", got.NextPageToken)
 				}
 			} else {
 				if err == nil || err.Error() != test.wantErr {
 					t.Fatalf("ListBoards() error = %v, want %q", err, test.wantErr)
 				}
-				if got != nil {
-					t.Fatalf("ListBoards() = %#v, want nil on error", got)
+				if got.Boards != nil || got.NextPageToken != "" {
+					t.Fatalf("ListBoards() = %#v, want empty page on error", got)
 				}
 			}
 
-			if test.name == "multiple scan pages" {
-				if len(fake.inputs) != 2 {
-					t.Fatalf("Scan() calls = %d, want 2", len(fake.inputs))
-				}
-				if fake.inputs[0].Limit == nil || *fake.inputs[0].Limit != 100 {
-					t.Fatalf("first Scan() limit = %v, want 100", fake.inputs[0].Limit)
-				}
-				if fake.inputs[1].ExclusiveStartKey == nil {
-					t.Fatal("second Scan() ExclusiveStartKey = nil, want continuation key")
-				}
+			if len(fake.inputs) != 1 {
+				t.Fatalf("Scan() calls = %d, want 1", len(fake.inputs))
+			}
+			if fake.inputs[0].Limit == nil || int(*fake.inputs[0].Limit) != test.limit {
+				t.Fatalf("Scan() limit = %v, want %d", fake.inputs[0].Limit, test.limit)
+			}
+			if test.pageToken != "" && fake.inputs[0].ExclusiveStartKey == nil {
+				t.Fatal("Scan() ExclusiveStartKey = nil, want continuation key")
+			}
+			if test.pageToken == "" && fake.inputs[0].ExclusiveStartKey != nil {
+				t.Fatal("Scan() ExclusiveStartKey is set for first page")
 			}
 		})
 	}
@@ -151,12 +158,21 @@ func TestDynamoDBBoardRepositoryListBoardsRejectsInvalidRepository(t *testing.T)
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			_, err := test.repository.ListBoards(context.Background())
+			_, err := test.repository.ListBoards(context.Background(), 20, "")
 			if err == nil || err.Error() != test.want {
 				t.Fatalf("ListBoards() error = %v, want %q", err, test.want)
 			}
 		})
 	}
+}
+
+func mustPageToken(t *testing.T, boardID string) string {
+	t.Helper()
+	token, err := encodePageToken(boardItems(Board{BoardID: boardID})[0])
+	if err != nil {
+		t.Fatalf("encodePageToken() error = %v", err)
+	}
+	return token
 }
 
 func boardItems(boards ...Board) []map[string]types.AttributeValue {

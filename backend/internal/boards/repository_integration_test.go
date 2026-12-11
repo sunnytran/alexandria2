@@ -54,14 +54,30 @@ func TestDynamoDBBoardRepository(t *testing.T) {
 		}
 	}
 
-	got, err := NewDynamoDBBoardRepository(client, tableName).ListBoards(ctx)
+	repository := NewDynamoDBBoardRepository(client, tableName)
+	firstPage, err := repository.ListBoards(ctx, 100, "")
 	if err != nil {
-		t.Fatalf("ListBoards() error = %v", err)
+		t.Fatalf("ListBoards() first page error = %v", err)
 	}
-	if len(got) != 101 {
-		t.Fatalf("ListBoards() returned %d boards, want 101", len(got))
+	if len(firstPage.Boards) != 100 {
+		t.Fatalf("ListBoards() first page returned %d boards, want 100", len(firstPage.Boards))
+	}
+	if firstPage.NextPageToken == "" {
+		t.Fatal("ListBoards() first page returned no continuation token")
 	}
 
+	secondPage, err := repository.ListBoards(ctx, 100, firstPage.NextPageToken)
+	if err != nil {
+		t.Fatalf("ListBoards() second page error = %v", err)
+	}
+	if len(secondPage.Boards) != 1 {
+		t.Fatalf("ListBoards() second page returned %d boards, want 1", len(secondPage.Boards))
+	}
+	if secondPage.NextPageToken != "" {
+		t.Fatalf("ListBoards() final page returned continuation token %q", secondPage.NextPageToken)
+	}
+
+	got := append(firstPage.Boards, secondPage.Boards...)
 	seen := make(map[string]string, len(got))
 	for _, board := range got {
 		seen[board.BoardID] = board.BoardName
